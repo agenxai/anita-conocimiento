@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "namespace": "anita-demo",
+  "revision": "demo-1",
+  "sources": [
+    {
+      "id": "fuente-demo",
+      "kind": "faq",
+      "path": "faq-demo.txt",
+      "sha256": "e3ffdafce2aba234fe6c786e78a090843e0e8a983d9c22d222bacb0145bc5f5a",
+      "byte_length": 468,
+      "header_raw": "topic,question,stage_raw,keywords,short_answer,detailed_answer",
+      "data_rows": 1
+    }
+  ],
+  "faqs": [
+    {
+      "id": "demo-etiqueta",
+      "source_id": "fuente-demo",
+      "line": 2,
+      "fields": {
+        "topic": "Demostración",
+        "question": "¿Qué significa la etiqueta violeta en el galpón de demostración?",
+        "stage_raw": "todas",
+        "keywords": "etiqueta violeta recipiente práctica demostración",
+        "short_answer": "En este ejemplo ficticio la etiqueta violeta identifica el recipiente de práctica. No describe un protocolo real de manejo animal.",
+        "detailed_answer": "En este ejemplo ficticio la etiqueta violeta identifica el recipiente de práctica. No describe un protocolo real de manejo animal."
+      },
+      "status": "approved",
+      "quarantine_reason": ""
+    }
+  ],
+  "homology_rows": [],
+  "numeric_observations": []
+}

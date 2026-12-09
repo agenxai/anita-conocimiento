@@ -1,0 +1,2 @@
+topic,question,stage_raw,keywords,short_answer,detailed_answer
+Demostración,¿Qué significa la etiqueta violeta en el galpón de demostración?,todas,etiqueta violeta recipiente práctica demostración,En este ejemplo ficticio la etiqueta violeta identifica el recipiente de práctica. No describe un protocolo real de manejo animal.,En este ejemplo ficticio la etiqueta violeta identifica el recipiente de práctica. No describe un protocolo real de manejo animal.

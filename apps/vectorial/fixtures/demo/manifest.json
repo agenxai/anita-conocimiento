@@ -1,0 +1,12 @@
+{
+  "profile": "synthetic",
+  "label": "Demostración ficticia sin corpus BIOS",
+  "sources": [
+    {
+      "file": "faq-demo.jsonl",
+      "format": "jsonl",
+      "approval": "approved",
+      "species": "gallinas_ponedoras"
+    }
+  ]
+}

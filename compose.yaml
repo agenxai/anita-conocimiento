@@ -1,0 +1,114 @@
+name: anita-labs
+services:
+  portal:
+    profiles: [portal, vectorial, grafos]
+    build: .
+    ports: ["127.0.0.1:18100:18100"]
+    environment:
+      VECTORIAL_URL: ${VECTORIAL_URL:-http://vectorial:18101}
+      GRAFOS_URL: ${GRAFOS_URL:-http://grafos:18102}
+      VECTORIAL_PROFILE: ${VECTORIAL_PROFILE:-${KNOWLEDGE_PROFILE:-synthetic}}
+    init: true
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  postgres:
+    profiles: [vectorial, vectorial-db]
+    image: postgres:17-bookworm@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826
+    environment:
+      POSTGRES_DB: conocimiento
+      POSTGRES_USER: anita
+      POSTGRES_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?Ejecuta scripts/init_local.py y carga .env}
+    ports: ["127.0.0.1:55440:5432"]
+    volumes: ["vectorial-pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anita -d conocimiento"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  qdrant:
+    profiles: [vectorial, vectorial-db]
+    image: qdrant/qdrant:v1.16.3@sha256:0425e3e03e7fd9b3dc95c4214546afe19de2eb2e28ca621441a56663ac6e1f46
+    ports: ["127.0.0.1:16340:6333"]
+    volumes: ["vectorial-qdrant:/qdrant/storage"]
+  vectorial-import:
+    profiles: [vectorial]
+    build:
+      context: .
+      dockerfile: apps/vectorial/Dockerfile
+    environment: &vectorial-env
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      KNOWLEDGE_PROFILE: ${KNOWLEDGE_PROFILE:-synthetic}
+      KNOWLEDGE_DSN: postgresql://anita:${KNOWLEDGE_DB_PASSWORD}@postgres:5432/conocimiento
+      QDRANT_URL: http://qdrant:6333
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    command: ["python", "wait_qdrant.py", "python", "-m", "anita.cli", "publish", "fixtures/demo"]
+  vectorial:
+    profiles: [vectorial]
+    build:
+      context: .
+      dockerfile: apps/vectorial/Dockerfile
+    environment: *vectorial-env
+    ports: ["127.0.0.1:18101:18101"]
+    depends_on:
+      vectorial-import: {condition: service_completed_successfully}
+    init: true
+  neo4j:
+    profiles: [grafos, grafos-db]
+    image: neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
+    user: "0:0"
+    entrypoint: ["tini", "-g", "--", "/bin/bash", "/startup/anita-entrypoint.sh"]
+    command: ["neo4j"]
+    ports: ["127.0.0.1:17480:7474", "127.0.0.1:17690:7687"]
+    environment:
+      NEO4J_server_default__listen__address: 0.0.0.0
+      NEO4J_server_bolt_advertised__address: 127.0.0.1:17690
+      NEO4J_server_http_advertised__address: 127.0.0.1:17480
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+      NEO4J_dbms_usage__report_enabled: "false"
+      NEO4J_dbms_security_allow__csv__import__from__file__urls: "false"
+    secrets: [neo4j_auth]
+    volumes:
+      - ./apps/grafos/docker-entrypoint.sh:/startup/anita-entrypoint.sh:ro
+      - graph-data:/data
+      - graph-logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:7474/ || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    mem_limit: 1536m
+  grafos-import:
+    profiles: [grafos]
+    build:
+      context: .
+      dockerfile: apps/grafos/Dockerfile
+    environment: &grafos-env
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GRAPH_URL: http://neo4j:7474/db/neo4j/tx/commit
+      GRAPH_AUTH_FILE: /run/secrets/neo4j_auth
+    secrets: [neo4j_auth]
+    depends_on:
+      neo4j: {condition: service_healthy}
+    command: ["python", "prepare_graph.py"]
+  grafos:
+    profiles: [grafos]
+    build:
+      context: .
+      dockerfile: apps/grafos/Dockerfile
+    environment: *grafos-env
+    secrets: [neo4j_auth]
+    ports: ["127.0.0.1:18102:18102"]
+    depends_on:
+      grafos-import: {condition: service_completed_successfully}
+    init: true
+secrets:
+  neo4j_auth:
+    file: .secrets/neo4j_auth
+volumes:
+  vectorial-pg:
+  vectorial-qdrant:
+  graph-data:
+  graph-logs:

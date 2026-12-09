@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anita · conocimiento</title><link rel="stylesheet" href="/static/style.css"><script type="module" src="/static/app.js"></script></head>
+<body>
+<header class="brand-row"><img src="/static/assets/bios.png" alt="Grupo BIOS" class="bios"><div class="partners"><img src="/static/assets/agenx.svg" alt="Agenx AI" class="agenx"><span aria-hidden="true">×</span><img src="/static/assets/qypher.png" alt="Qypher" class="qypher"></div></header>
+<main>
+<div class="intro"><p class="eyebrow">Laboratorio de conocimiento · Anita</p><h1>Una pregunta.<br>Dos formas de consultar.</h1><p class="lede">Elige cómo explorar el conocimiento y revisa el contrato que entrega cada motor.</p></div>
+<div class="workspace">
+<section class="question-panel" aria-labelledby="ask-title"><h2 id="ask-title">Haz tu consulta</h2>
+<form id="question-form">
+<fieldset><legend>Motor de conocimiento</legend><div class="engines">
+<label class="engine-card"><input type="radio" name="engine" value="vectorial" checked><span><strong>Vectorial</strong><small>Recupera fuentes y redacta una respuesta.</small><span id="service-vectorial" class="service">Estado sin verificar</span></span></label>
+<label class="engine-card"><input type="radio" name="engine" value="grafos"><span><strong>Grafos</strong><small>Recupera evidencia con condiciones y recorrido.</small><span id="service-grafos" class="service">Estado sin verificar</span></span></label></div></fieldset>
+<button type="button" class="text-button" id="refresh-services">Actualizar estado de servicios</button>
+<label for="question">Pregunta</label><textarea id="question" name="question" rows="4" maxlength="3000" required placeholder="Escribe la pregunta que quieres consultar."></textarea>
+<label for="context">Contexto <span class="optional">opcional</span></label><textarea id="context" name="context" rows="3" maxlength="6000" placeholder="Añade lo que ya se sabe para interpretar tu pregunta."></textarea>
+<p id="context-note" class="help">Resume lo ya conversado para aclarar referencias en tu pregunta. Vectorial admite hasta 1500 caracteres.</p>
+<button type="submit" id="submit" class="primary">Consultar vectorial <span aria-hidden="true">↗</span></button>
+<p class="demo-note">El repositorio público incluye ejemplos ficticios. Este despliegue consulta las fuentes configuradas localmente.</p>
+</form></section>
+<section class="result-panel" aria-labelledby="result-title"><div class="result-heading"><h2 id="result-title">Resultado</h2><span id="result-engine" class="tag">Vectorial</span></div><p id="request-state" class="request-state" role="status" aria-live="polite">Escribe una pregunta para comenzar.</p>
+<div id="result-content" hidden><p id="native-status" class="native-status"></p><h3 id="answer-title">Respuesta</h3><p id="answer" class="answer"></p><div id="warnings"></div><div id="evidence"></div><details id="metrics"><summary>Mediciones del motor</summary><pre id="metrics-json"></pre><p class="help">Las cifras del grafo sólo cubren recuperación. El vectorial incluye redacción y revisión. No son una comparación equivalente de costo o latencia.</p></details></div>
+<details id="request-details"><summary>Petición enviada al motor</summary><p id="adaptation" class="help">Verás el JSON real después de consultar.</p><pre id="request-json">Sin petición.</pre></details>
+<details id="response-details"><summary>JSON nativo y código HTTP</summary><p id="http-status" class="help">Sin respuesta.</p><pre id="response-json">Sin respuesta.</pre></details>
+</section></div>
+<footer><p>Un portal común, dos aplicativos independientes. Las consultas no cambian fuentes ni ejecutan acciones externas.</p><a href="/docs">Contrato del portal</a></footer>
+</main></body></html>
